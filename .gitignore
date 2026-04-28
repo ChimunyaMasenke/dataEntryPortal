@@ -24,7 +24,11 @@ build/
 dist/
 *.pyz
 *.manifest
-# Note: *.spec is intentionally not ignored so configuration can be tracked
+*.spec
+
+# Data files / Database
+*.csv
+studentsData.csv
 
 # IDEs and Editors
 .idea/
