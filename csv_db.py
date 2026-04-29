@@ -49,3 +49,31 @@ def saveStudent(studID: str, studName: str, studNRC: str, phoneNo: str, gender: 
         writer.writerow([studID, studName.strip(), studNRC, phoneNo.strip(), gender])
         
     return True, "Successfully saved."
+
+def deleteStudent(studID: str) -> bool:
+    """
+    Deletes a student record from the CSV file by studID.
+    Returns True if deleted, False if not found.
+    """
+    if not os.path.exists(CSV_FILE):
+        return False
+    
+    rows = []
+    deleted = False
+    studID = studID.strip()
+    
+    with open(CSV_FILE, mode='r', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            if row.get("studID", "").strip() == studID:
+                deleted = True
+            else:
+                rows.append(row)
+                
+    if deleted:
+        with open(CSV_FILE, mode='w', newline='', encoding='utf-8') as file:
+            writer = csv.DictWriter(file, fieldnames=HEADERS)
+            writer.writeheader()
+            writer.writerows(rows)
+            
+    return deleted

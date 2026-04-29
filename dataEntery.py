@@ -1,6 +1,6 @@
 import flet as ft
 from validate import validateNRC, validatePhoneNumber, validateStudentID
-from csv_db import saveStudent
+from csv_db import saveStudent, deleteStudent
 from csv_reader import getAllStudents
 
 def main(page: ft.Page):
@@ -61,6 +61,20 @@ def main(page: ft.Page):
                 output_text.color = "red"
         page.update()
 
+    def deleteClicked(e):
+        if not student_id_input.value:
+            output_text.value = "❌ Error: Please enter Student ID to delete!"
+            output_text.color = "red"
+        else:
+            if deleteStudent(student_id_input.value):
+                output_text.value = f"✅ Deleted Student ID: {student_id_input.value}"
+                output_text.color = "green"
+                student_id_input.value = ""
+            else:
+                output_text.value = "❌ Error: Student ID not found!"
+                output_text.color = "red"
+        page.update()
+
 # VIEW TABLE
     def viewDataClicked(e):
         page.go("/view_data")
@@ -83,8 +97,10 @@ def main(page: ft.Page):
                     ft.Row(
                         [
                             ft.ElevatedButton("Securely Save Entry", on_click=submitClicked),
+                            ft.ElevatedButton("Delete Entry", on_click=deleteClicked, color="red"),
                             ft.OutlinedButton("View Data", on_click=viewDataClicked)
-                        ]
+                        ],
+                        alignment=ft.MainAxisAlignment.CENTER
                     ),
                     output_text
                 ],
