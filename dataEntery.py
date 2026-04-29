@@ -21,6 +21,39 @@ def main(page: ft.Page):
     )
     output_text = ft.Text()
 
+    # Delete Dialog elements
+    delete_id_input = ft.TextField(label="Enter Student ID to remove", autofocus=True)
+
+    def close_dlg(e):
+        delete_dialog.open = False
+        page.update()
+
+    def confirm_delete(e):
+        if not delete_id_input.value:
+            delete_id_input.error_text = "Student ID is required"
+            page.update()
+            return
+
+        if deleteStudent(delete_id_input.value):
+            output_text.value = f"✅ Deleted Student ID: {delete_id_input.value}"
+            output_text.color = "green"
+            delete_id_input.value = ""
+            delete_dialog.open = False
+        else:
+            delete_id_input.error_text = "Student ID not found"
+        page.update()
+
+    delete_dialog = ft.AlertDialog(
+        title=ft.Text("Delete Entry"),
+        content=delete_id_input,
+        actions=[
+            ft.TextButton("Cancel", on_click=close_dlg),
+            ft.TextButton("Delete", on_click=confirm_delete, style=ft.ButtonStyle(color="red")),
+        ],
+        actions_alignment=ft.MainAxisAlignment.END,
+    )
+    page.overlay.append(delete_dialog)
+
     def submitClicked(e):
         # Validation Logic
         if not name_input.value:
@@ -62,17 +95,9 @@ def main(page: ft.Page):
         page.update()
 
     def deleteClicked(e):
-        if not student_id_input.value:
-            output_text.value = "❌ Error: Please enter Student ID to delete!"
-            output_text.color = "red"
-        else:
-            if deleteStudent(student_id_input.value):
-                output_text.value = f"✅ Deleted Student ID: {student_id_input.value}"
-                output_text.color = "green"
-                student_id_input.value = ""
-            else:
-                output_text.value = "❌ Error: Student ID not found!"
-                output_text.color = "red"
+        delete_id_input.value = ""
+        delete_id_input.error_text = None
+        delete_dialog.open = True
         page.update()
 
 # VIEW TABLE
